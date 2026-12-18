@@ -20,6 +20,7 @@ import { mainStatLevel } from "../lib";
 import { FarmingStrategy } from "../farmingStrategy";
 
 function sweatEquityROI(): number {
+  if (globalOptions.nobarf) return 0;
   return FarmingStrategy.baseMeat() * 0.4 * 30;
 }
 
@@ -68,6 +69,7 @@ function safeBCZCasts(skill: Skill): number {
 }
 
 export function safeSweatEquityCasts(): number {
+  if (globalOptions.nobarf) return 0;
   return safeBCZCasts($skill`BCZ: Sweat Equity`);
 }
 
@@ -76,6 +78,6 @@ export function safeRefractedCasts(): number {
 }
 
 export function safeSweatBulletCasts(drumMachineROI: number): number {
-  if (sweatEquityROI() > drumMachineROI) return 0;
+  if (drumMachineROI <= 0 || sweatEquityROI() > drumMachineROI) return 0;
   return safeBCZCasts($skill`BCZ: Sweat Bullets`);
 }
