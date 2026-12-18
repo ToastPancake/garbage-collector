@@ -305,6 +305,11 @@ export class Potion {
       0,
     );
 
+    if (globalOptions.nobarf) {
+      const covered = Math.min(targetsApplied, durationOverride ?? duration);
+      return (bonusMeat / 100) * targetMeat() * covered;
+    }
+
     return (
       (bonusMeat / 100) *
       (FarmingStrategy.baseMeat() *
@@ -425,10 +430,9 @@ export class Potion {
       values.push({
         name: "overlap",
         quantity: limitFunction(1),
-        value: this.gross(
-          overlapTargets,
-          globalOptions.nobarf ? overlapTargets : undefined,
-        ),
+        value: globalOptions.nobarf
+          ? this.gross(targets, overlapTargets)
+          : this.gross(overlapTargets),
       });
     }
 
@@ -702,7 +706,12 @@ function usePawWishes(singleUseValuation: (potion: Potion) => number): void {
     // Sort the paw potions by the profits of a single wish, then use the best one
     const madeValidWish = pawPotions
       .sort((a, b) => singleUseValuation(b) - singleUseValuation(a))
-      .some((potion) => potion.use(1));
+      .some((potion) => {
+        if (globalOptions.nobarf && singleUseValuation(potion) <= 0) {
+          return false;
+        }
+        return potion.use(1);
+      });
     if (!madeValidWish) return;
   }
 }
@@ -842,7 +851,7 @@ export function bathroomFinance(targets: number): void {
   // Average meat % for targets is sum of arithmetic series, 2 * sum(1 -> targets)
   const averageTargetGross = (targetMeat() * 2 * (targets + 1)) / 2 / 100;
   const targetGross = averageTargetGross * targets;
-  const tourists = 100 - targets;
+  const tourists = globalOptions.nobarf ? 0 : 100 - targets;
 
   // Average meat % for tourists is sum of arithmetic series, 2 * sum(targets + 1 -> 100)
   const averageTouristGross =
@@ -909,10 +918,9 @@ class VariableMeatPotion {
   }
 
   getOptimalNumberToUse(yachtzees: number, targets: number): number {
-    const barfTurns = Math.max(
-      0,
-      estimatedGarboTurns() + BUFFER_TURNS - yachtzees - targets,
-    );
+    const barfTurns = globalOptions.nobarf
+      ? 0
+      : Math.max(0, estimatedGarboTurns() + BUFFER_TURNS - yachtzees - targets);
 
     const potionAmountsToConsider: number[] = [];
     const considerSoftcap = [0, this.softcap];
