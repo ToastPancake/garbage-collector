@@ -77,7 +77,10 @@ export function meatMood({
   mood.skill($skill`Singer's Faithful Ocelot`);
   mood.skill($skill`The Spirit of Taking`);
 
-  if (FarmingStrategy.location === $location`Barf Mountain`) {
+  if (
+    !globalOptions.nobarf &&
+    FarmingStrategy.location === $location`Barf Mountain`
+  ) {
     mood.potion($item`How to Avoid Scams`, 3 * meat);
   }
 
@@ -109,7 +112,7 @@ export function meatMood({
     }
   }
 
-  if (FarmingStrategy.isUnderwater()) {
+  if (!globalOptions.nobarf && FarmingStrategy.isUnderwater()) {
     const availableDonhoTurnsFromSkill = 10 * (50 - get("_donhosCasts"));
     if (get("_donhosCasts") < 50 && !globalOptions.ascend) {
       useSkill($skill`Donho's Bubbly Ballad`, 50 - get("_donhosCasts"));
