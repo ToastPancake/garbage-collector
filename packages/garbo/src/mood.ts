@@ -289,6 +289,8 @@ const otherBadEffects = Effect.all().filter(
   (x) => booleanModifier(x, "Blind") || booleanModifier(x, "Always Fumble"),
 );
 export function shrugBadEffects(...exclude: Effect[]): void {
+  // Keep donated resistance buffs for Crimbo despite their passive damage.
+  exclude.push($effect`Scarysauce`, $effect`Scariersauce`);
   [
     ...damageEffects,
     ...textAlteringEffects,
